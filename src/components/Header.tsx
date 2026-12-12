@@ -1,14 +1,8 @@
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useBag } from '../context/BagContext';
-import type { NavStyle } from '../types';
+'use client';
 
-interface HeaderProps {
-  navRef: React.RefObject<HTMLElement | null>;
-  navStyle: NavStyle;
-  ready: boolean;
-  reducedMotion: boolean;
-  onStoryJump?: (state: number) => void;
-}
+import { usePathname, useRouter } from 'next/navigation';
+import { useBag } from '../context/BagContext';
+import { useStoryRuntime } from '../context/StoryRuntimeContext';
 
 const NAV_ITEMS = [
   { id: 'story', path: '/', label: 'STORY' },
@@ -18,18 +12,13 @@ const NAV_ITEMS = [
   { id: 'journal', path: '/journal', label: 'JOURNAL' },
 ] as const;
 
-export function Header({
-  navRef,
-  navStyle,
-  ready,
-  reducedMotion,
-  onStoryJump,
-}: HeaderProps) {
-  const navigate = useNavigate();
-  const location = useLocation();
+export function Header() {
+  const router = useRouter();
+  const pathname = usePathname();
   const { totalItems, setDrawerOpen } = useBag();
+  const { navRef, navStyle, ready, reducedMotion, triggerStoryJump } = useStoryRuntime();
 
-  const isStory = location.pathname === '/';
+  const isStory = pathname === '/';
 
   return (
     <header
@@ -63,8 +52,8 @@ export function Header({
         type="button"
         className="sw-nav-btn"
         onClick={() => {
-          if (isStory && onStoryJump) onStoryJump(0);
-          else navigate('/');
+          if (isStory) triggerStoryJump(0);
+          else router.push('/');
         }}
         style={{
           fontSize: `${navStyle.brandSize}px`,
@@ -90,16 +79,16 @@ export function Header({
       >
         {NAV_ITEMS.map((item) => {
           const isActive =
-            location.pathname === item.path ||
-            (location.pathname.startsWith('/product') && item.id === 'shop');
+            pathname === item.path ||
+            ((pathname ?? '').startsWith('/product') && item.id === 'shop');
           return (
             <button
               key={item.id}
               type="button"
               className={`sw-nav-btn ${isActive ? 'sw-nav-active' : ''}`}
               onClick={() => {
-                if (item.id === 'story' && isStory && onStoryJump) onStoryJump(0);
-                else navigate(item.path);
+                if (item.id === 'story' && isStory) triggerStoryJump(0);
+                else router.push(item.path);
               }}
               style={{
                 fontSize: `${navStyle.linkSize}px`,

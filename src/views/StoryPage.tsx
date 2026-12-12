@@ -1,31 +1,18 @@
+'use client';
+
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Sparkles } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ASSETS } from '../assets';
 import { useBag } from '../context/BagContext';
+import { useStoryRuntime } from '../context/StoryRuntimeContext';
 import { SOAP_CATALOG } from '../data/catalog';
 import { CHAPTERS } from '../data/editorial';
 import { INGREDIENT_META } from '../data/ingredients';
-import type { NavStyle, StoryLayout } from '../types';
+import type { StoryLayout } from '../types';
 import { drawFunnelKeyed, drawWhiteKeyed } from '../utils/canvasKeying';
 import { clamp, EASE_OUT, lerp } from '../utils/math';
 import { ASPECT, buildLayout } from '../utils/storyLayout';
-
-export interface LoadedCanvasImages {
-  dunes?: HTMLImageElement;
-  fl_l?: HTMLImageElement;
-  fl_r?: HTMLImageElement;
-  funnel?: HTMLImageElement;
-}
-
-interface StoryPageProps {
-  ready: boolean;
-  reducedMotion: boolean;
-  navRef: React.RefObject<HTMLElement | null>;
-  loadedCanvasImgsRef: React.MutableRefObject<LoadedCanvasImages>;
-  onNavStyleChange: (nav: NavStyle) => void;
-  registerJumpToState: (fn: ((targetState: number) => void) | undefined) => void;
-}
 
 interface ScrollEngineState {
   currentY: number;
@@ -45,17 +32,18 @@ interface ScrollEngineState {
   settleTimer: ReturnType<typeof setTimeout> | undefined;
 }
 
-export function StoryPage({
-  ready,
-  reducedMotion,
-  navRef,
-  loadedCanvasImgsRef,
-  onNavStyleChange,
-  registerJumpToState,
-}: StoryPageProps) {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+export function StoryPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { drawerOpen, setDrawerOpen } = useBag();
+  const {
+    ready,
+    reducedMotion,
+    navRef,
+    loadedCanvasImgsRef,
+    setNavStyle,
+    registerJumpToState,
+  } = useStoryRuntime();
 
   const [activeChapter, setActiveChapter] = useState(0);
   const [isCollectionView, setIsCollectionView] = useState(false);
@@ -80,7 +68,8 @@ export function StoryPage({
   const layoutRef = useRef<StoryLayout | null>(null);
   const stepPxRef = useRef(900);
   const lastWidthRef = useRef(0);
-  const initialStateParam = Number(searchParams.get('state'));
+  const rawState = searchParams?.get('state');
+  const initialStateParam = rawState !== null ? Number(rawState) : 0;
   const progressRef = useRef(
     Number.isFinite(initialStateParam) ? clamp(Math.round(initialStateParam), 0, 7) : 0
   );
@@ -296,7 +285,7 @@ export function StoryPage({
         : 64;
       const layout = buildLayout(vw, vh, navBottom);
       layoutRef.current = layout;
-      onNavStyleChange(layout.nav);
+      setNavStyle(layout.nav);
 
       if (trackRef.current) {
         trackRef.current.style.height = `${7 * stepPx + vh}px`;
@@ -307,7 +296,7 @@ export function StoryPage({
       window.scrollTo(0, newY);
       renderFrame(prevP);
     },
-    [navRef, onNavStyleChange, renderFrame]
+    [navRef, setNavStyle, renderFrame]
   );
 
   const jumpToState = useCallback(
@@ -766,11 +755,11 @@ export function StoryPage({
             role={isCollectionView ? 'button' : undefined}
             tabIndex={isCollectionView ? 0 : -1}
             aria-label={SOAP_CATALOG.find((s) => s.id === key)?.name || 'Soap Bar'}
-            onClick={() => isCollectionView && navigate(`/product/${key}`)}
+            onClick={() => isCollectionView && router.push(`/product/${key}`)}
             onKeyDown={(e) => {
               if (isCollectionView && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                navigate(`/product/${key}`);
+                router.push(`/product/${key}`);
               }
             }}
             className={`sw-layer ${isCollectionView ? 'sw-soap-hotspot' : ''}`}
@@ -827,11 +816,11 @@ export function StoryPage({
           role={isCollectionView ? 'button' : undefined}
           tabIndex={isCollectionView ? 0 : -1}
           aria-label="Turmeric & Sandalwood Soap Bar"
-          onClick={() => isCollectionView && navigate('/product/soap_m')}
+          onClick={() => isCollectionView && router.push('/product/soap_m')}
           onKeyDown={(e) => {
             if (isCollectionView && (e.key === 'Enter' || e.key === ' ')) {
               e.preventDefault();
-              navigate('/product/soap_m');
+              router.push('/product/soap_m');
             }
           }}
           className={`sw-layer ${isCollectionView ? 'sw-soap-hotspot' : ''}`}
@@ -911,7 +900,7 @@ export function StoryPage({
       >
         <button
           type="button"
-          onClick={() => navigate('/shop')}
+          onClick={() => router.push('/shop')}
           style={{
             background: 'rgba(90, 46, 31, 0.94)',
             color: '#fff8f0',

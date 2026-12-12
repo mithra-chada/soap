@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+'use client';
+
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { SOAP_CATALOG } from '../data/catalog';
 import type { SoapId } from '../types';
 
@@ -20,25 +22,30 @@ const STORAGE_KEY = 'saffronwood_bag_v1';
 
 const BagContext = createContext<BagContextValue | null>(null);
 
-function loadInitialCart(): CartState {
-  if (typeof window === 'undefined') return { soap_m: 1 };
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { soap_m: 1 };
-    const parsed = JSON.parse(raw) as CartState;
-    if (parsed && typeof parsed === 'object') return parsed;
-  } catch {
-    // Ignore storage access errors
-  }
-  return { soap_m: 1 };
-}
-
 export function BagProvider({ children }: { children: React.ReactNode }) {
-  const [cart, setCart] = useState<CartState>(loadInitialCart);
+  const [cart, setCart] = useState<CartState>({ soap_m: 1 });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const hydratedRef = useRef(false);
+
+  // Hydrate saved bag after mount to guarantee zero SSR mismatch
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as CartState;
+        if (parsed && typeof parsed === 'object') {
+          setCart(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    hydratedRef.current = true;
+  }, []);
 
   useEffect(() => {
+    if (!hydratedRef.current) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
     } catch {

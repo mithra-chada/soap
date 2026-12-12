@@ -1,4 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+'use client';
+
+import { useRouter } from 'next/navigation';
 
 const EXPLORE_LINKS = [
   ['/', 'Interactive Story'],
@@ -9,7 +11,7 @@ const EXPLORE_LINKS = [
 ] as const;
 
 export function EditorialFooter() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <footer
@@ -70,7 +72,7 @@ export function EditorialFooter() {
               <button
                 key={path}
                 type="button"
-                onClick={() => navigate(path)}
+                onClick={() => router.push(path)}
                 style={{
                   background: 'transparent',
                   border: 'none',

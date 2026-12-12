@@ -1,12 +1,14 @@
+'use client';
+
 import { MapPin } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { ASSETS } from '../assets';
 import { EditorialFooter } from '../components/EditorialFooter';
 import { SOAP_CATALOG } from '../data/catalog';
 import { INGREDIENT_META } from '../data/ingredients';
 
 export function BotanicalsPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <div style={{ paddingTop: '112px' }}>
@@ -124,7 +126,7 @@ export function BotanicalsPage() {
                     <button
                       key={barId}
                       type="button"
-                      onClick={() => navigate(`/product/${barId}`)}
+                      onClick={() => router.push(`/product/${barId}`)}
                       style={{
                         background: '#f4d2bb',
                         border: 'none',

@@ -1,5 +1,7 @@
+'use client';
+
 import { ArrowRight, Clock, Droplets, Leaf, Sparkles } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { EditorialFooter } from '../components/EditorialFooter';
 import { CRAFT_STEPS } from '../data/editorial';
 
@@ -11,7 +13,7 @@ const CRAFT_METRICS = [
 ];
 
 export function CraftPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <div style={{ paddingTop: '112px' }}>
@@ -65,7 +67,7 @@ export function CraftPage() {
             </p>
             <button
               type="button"
-              onClick={() => navigate('/?state=3')}
+              onClick={() => router.push('/?state=3')}
               style={{
                 background: '#5a2e1f',
                 color: '#fff8f0',

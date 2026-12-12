@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Check, Send } from 'lucide-react';
 import { EditorialFooter } from '../components/EditorialFooter';

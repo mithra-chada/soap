@@ -1,16 +1,18 @@
+'use client';
+
 import { ArrowLeft, ShoppingBag } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams, useRouter } from 'next/navigation';
 import { EditorialFooter } from '../components/EditorialFooter';
 import { useBag } from '../context/BagContext';
 import { SOAP_CATALOG } from '../data/catalog';
 
 export function ProductPage() {
-  const { productId } = useParams<{ productId: string }>();
-  const navigate = useNavigate();
+  const params = useParams<{ productId: string }>();
+  const router = useRouter();
   const { updateCart, setDrawerOpen } = useBag();
 
   const activeProduct =
-    SOAP_CATALOG.find((s) => s.id === productId) || SOAP_CATALOG[1];
+    SOAP_CATALOG.find((s) => s.id === params?.productId) || SOAP_CATALOG[1];
 
   return (
     <div style={{ paddingTop: '108px' }}>
@@ -23,7 +25,7 @@ export function ProductPage() {
       >
         <button
           type="button"
-          onClick={() => navigate('/shop')}
+          onClick={() => router.push('/shop')}
           style={{
             background: 'transparent',
             border: 'none',
@@ -271,7 +273,7 @@ export function ProductPage() {
               <button
                 key={bar.id}
                 type="button"
-                onClick={() => navigate(`/product/${bar.id}`)}
+                onClick={() => router.push(`/product/${bar.id}`)}
                 className="sw-card"
                 style={{
                   padding: '18px',

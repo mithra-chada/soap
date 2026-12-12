@@ -1,6 +1,8 @@
+'use client';
+
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { EditorialFooter } from '../components/EditorialFooter';
 import { useBag } from '../context/BagContext';
 import { SOAP_CATALOG } from '../data/catalog';
@@ -14,7 +16,7 @@ const CATEGORIES = [
 ] as const;
 
 export function ShopPage() {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { cart, updateCart } = useBag();
   const [shopCategory, setShopCategory] = useState<string>('All');
 
@@ -109,11 +111,11 @@ export function ShopPage() {
                 <div
                   role="button"
                   tabIndex={0}
-                  onClick={() => navigate(`/product/${bar.id}`)}
+                  onClick={() => router.push(`/product/${bar.id}`)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      navigate(`/product/${bar.id}`);
+                      router.push(`/product/${bar.id}`);
                     }
                   }}
                   style={{
@@ -172,7 +174,7 @@ export function ShopPage() {
                     {bar.subtitle.toUpperCase()}
                   </div>
                   <h2
-                    onClick={() => navigate(`/product/${bar.id}`)}
+                    onClick={() => router.push(`/product/${bar.id}`)}
                     style={{
                       fontSize: '22px',
                       fontWeight: 400,
@@ -213,7 +215,7 @@ export function ShopPage() {
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                       <button
                         type="button"
-                        onClick={() => navigate(`/product/${bar.id}`)}
+                        onClick={() => router.push(`/product/${bar.id}`)}
                         style={{
                           background: 'transparent',
                           border: '1px solid rgba(90, 46, 31, 0.24)',

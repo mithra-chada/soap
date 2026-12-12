@@ -1,3 +1,5 @@
+'use client';
+
 import { Check, Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { useBag } from '../context/BagContext';
 import { SOAP_CATALOG } from '../data/catalog';
